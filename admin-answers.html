@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>العيال كبرت — إدخال الإجابات (51-60)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);color:#fff;min-height:100vh}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+
+/* التوب بار */
+.topbar{background:rgba(255,255,255,.05);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.1);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:10px}
+.topbar__title{font-size:clamp(1.1rem,3vw,1.4rem);font-weight:900;background:linear-gradient(135deg,#feca57,#ff9f43,#ff6b6b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stats-bar{padding:12px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.06)}
+.stat{background:rgba(255,255,255,.06);padding:6px 14px;border-radius:10px;font-size:.82rem;font-weight:600;display:flex;align-items:center;gap:6px}
+.stat span{color:#48dbfb;font-weight:800}
+
+/* شبكة الكروت */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;padding:24px}
+
+/* كل كارت */
+.entry-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:22px;transition:border-color .3s,box-shadow .3s;position:relative}
+.entry-card.saved{border-color:rgba(0,210,211,.4);box-shadow:0 0 20px rgba(0,210,211,.1)}
+.entry-card.saving{border-color:rgba(254,202,87,.4)}
+
+/* رقم البطاقة */
+.card-num{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.card-num__badge{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,rgba(255,107,107,.15),rgba(255,159,67,.15));border:1px solid rgba(255,107,107,.25);display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:900;color:#feca57}
+.card-num__label{font-size:1rem;font-weight:800;color:rgba(255,255,255,.85)}
+.card-num__status{margin-right:auto;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.15);transition:background .4s,box-shadow .4s}
+.entry-card.saved .card-num__status{background:#00d2d3;box-shadow:0 0 10px rgba(0,210,211,.6)}
+
+/* الحقول */
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:.78rem;font-weight:700;color:rgba(255,255,255,.55);margin-bottom:5px}
+.fg input[type="text"],.fg textarea,.fg select{width:100%;padding:10px 13px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#fff;font-family:'Cairo',sans-serif;font-size:.92rem;font-weight:600;outline:none;transition:border-color .3s}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-color:rgba(72,219,251,.5);background:rgba(255,255,255,.08)}
+.fg textarea{resize:none;min-height:64px;line-height:1.6}
+.fg select option{background:#1a1540;color:#fff}
+.fg select{cursor:pointer}
+
+/* زر الحفظ */
+.btn-save{width:100%;padding:11px;background:linear-gradient(135deg,#00d2d3,#48dbfb);color:#1a1a2e;font-family:'Cairo',sans-serif;font-size:.95rem;font-weight:900;border:none;border-radius:12px;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px}
+.btn-save:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,210,211,.4)}
+.btn-save:active{transform:translateY(0)}
+.btn-save:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* زر المعاينة */
+.btn-preview{width:100%;padding:9px;background:rgba(254,202,87,.1);color:#feca57;border:1px solid rgba(254,202,87,.25);font-family:'Cairo',sans-serif;font-size:.85rem;font-weight:700;border-radius:12px;cursor:pointer;transition:all .3s;margin-top:8px}
+.btn-preview:hover{background:rgba(254,202,87,.18)}
+
+/* توست */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(100px);background:rgba(0,210,211,.92);color:#1a1a2e;padding:12px 26px;border-radius:14px;font-weight:800;font-size:.88rem;z-index:9999;transition:transform .4s cubic-bezier(.68,-.55,.265,1.55);box-shadow:0 8px 25px rgba(0,0,0,.3);white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.err{background:rgba(255,107,107,.92);color:#fff}
+.toast.ok{background:rgba(29,209,161,.92);color:#fff}
+
+/* زر حفظ الكل */
+.save-all-wrap{padding:0 24px 32px;display:flex;justify-content:center}
+.btn-save-all{padding:14px 48px;background:linear-gradient(135deg,#ff6b6b,#ff9f43,#feca57);background-size:200%;color:#1a1a2e;font-family:'Cairo',sans-serif;font-size:1.05rem;font-weight:900;border:none;border-radius:16px;cursor:pointer;transition:all .3s;box-shadow:0 6px 24px rgba(255,107,107,.4);animation:shimmer 3s ease-in-out infinite}
+@keyframes shimmer{0%{background-position:0%}50%{background-position:100%}100%{background-position:0%}}
+.btn-save-all:hover{transform:translateY(-3px);box-shadow:0 10px 36px rgba(255,107,107,.5)}
+
+@media(max-width:600px){.cards-grid{grid-template-columns:1fr;padding:16px}.topbar{padding:12px 16px}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar__title">✏️ إدخال الإجابات — البطاقات 51 إلى 60</span>
+</div>
+
+<div class="stats-bar">
+  <div class="stat">📋 إجمالي البطاقات: <span>10</span></div>
+  <div class="stat">✅ تم حفظها: <span id="saved-count">0</span></div>
+  <div class="stat">⏳ متبقية: <span id="remaining-count">10</span></div>
+</div>
+
+<div class="cards-grid" id="cards-grid"></div>
+
+<div class="save-all-wrap">
+  <button class="btn-save-all" onclick="saveAll()">💾 حفظ الكل دفعة واحدة</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAigAYtsZjiYh5iWKBkyI84E06o0hJZeDU",
+  authDomain: "gmgm-b752c.firebaseapp.com",
+  projectId: "gmgm-b752c",
+  storageBucket: "gmgm-b752c.firebasestorage.app",
+  messagingSenderId: "302417471255",
+  appId: "1:302417471255:web:e47680369b7cc0b2463952"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+var FIRST = 51, LAST = 60;
+var savedSet = new Set();
+
+// ======= بناء الكروت =======
+var grid = document.getElementById('cards-grid');
+
+for (var i = FIRST; i <= LAST; i++) {
+  var id = String(i);
+  var card = document.createElement('div');
+  card.className = 'entry-card';
+  card.id = 'card-' + id;
+  card.innerHTML =
+    '<div class="card-num">' +
+      '<div class="card-num__badge">' + i + '</div>' +
+      '<div class="card-num__label">البطاقة ' + i + '</div>' +
+      '<div class="card-num__status" id="dot-' + id + '"></div>' +
+    '</div>' +
+
+    '<div class="fg"><label>📂 الفئة</label>' +
+      '<select id="cat-' + id + '">' +
+        '<option value="اعرف شارة البداية">اعرف شارة البداية</option>' +
+      '</select>' +
+    '</div>' +
+
+    '<div class="fg"><label>✅ الإجابة *</label>' +
+      '<textarea id="ans-' + id + '" placeholder="اكتب الإجابة هنا..."></textarea>' +
+    '</div>' +
+
+    '<div class="fg"><label>🏆 النقاط</label>' +
+      '<select id="pts-' + id + '">' +
+        '<option value="1 نقطة">1 نقطة</option>' +
+        '<option value="2 نقطة">2 نقطة</option>' +
+        '<option value="3 نقاط">3 نقاط</option>' +
+      '</select>' +
+    '</div>' +
+
+    '<button class="btn-save" id="btn-' + id + '" onclick="saveOne(\'' + id + '\')">💾 حفظ البطاقة ' + i + '</button>' +
+    '<button class="btn-preview" onclick="preview(\'' + id + '\')">👁️ معاينة</button>';
+
+  grid.appendChild(card);
+}
+
+// ======= تحميل البيانات الموجودة =======
+function loadAll() {
+  db.collection('questions').get().then(function(snap) {
+    snap.forEach(function(doc) {
+      var id = doc.id;
+      var num = parseInt(id);
+      if (num < FIRST || num > LAST) return;
+      var d = doc.data();
+      if (d.answer) {
+        var ansEl  = document.getElementById('ans-' + id);
+        var catEl  = document.getElementById('cat-' + id);
+        var ptsEl  = document.getElementById('pts-' + id);
+        if (ansEl) ansEl.value  = d.answer || '';
+        if (catEl) catEl.value  = d.category || 'أسئلة عامة';
+        if (ptsEl) ptsEl.value  = d.points   || '1 نقطة';
+        markSaved(id);
+      }
+    });
+  });
+}
+
+// ======= حفظ بطاقة واحدة =======
+async function saveOne(id) {
+  var ansEl = document.getElementById('ans-' + id);
+  var catEl = document.getElementById('cat-' + id);
+  var ptsEl = document.getElementById('pts-' + id);
+  var btn   = document.getElementById('btn-' + id);
+  var card  = document.getElementById('card-' + id);
+
+  var ans = ansEl ? ansEl.value.trim() : '';
+  if (!ans) { showToast('يرجى كتابة الإجابة أولاً', true); ansEl && ansEl.focus(); return; }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ جاري الحفظ...';
+  card.className = 'entry-card saving';
+
+  try {
+    await db.collection('questions').doc(id).set({
+      answer:   ans,
+      category: catEl ? catEl.value : 'أسئلة عامة',
+      points:   ptsEl ? ptsEl.value : '1 نقطة',
+      question: ''
+    }, { merge: true });
+
+    markSaved(id);
+    showToast('✅ تم حفظ البطاقة ' + id + ' بنجاح');
+  } catch(e) {
+    console.error(e);
+    card.className = 'entry-card';
+    showToast('❌ خطأ في الحفظ، جرب تاني', true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '💾 حفظ البطاقة ' + id;
+  }
+}
+
+// ======= حفظ الكل =======
+async function saveAll() {
+  var toSave = [];
+  for (var i = FIRST; i <= LAST; i++) {
+    var id = String(i);
+    var ans = (document.getElementById('ans-' + id) || {}).value || '';
+    if (ans.trim()) toSave.push(id);
+  }
+  if (!toSave.length) { showToast('مفيش إجابات مكتوبة!', true); return; }
+
+  showToast('⏳ جاري حفظ ' + toSave.length + ' بطاقة...', false);
+  var ok = 0, fail = 0;
+  for (var j = 0; j < toSave.length; j++) {
+    var id = toSave[j];
+    try {
+      await db.collection('questions').doc(id).set({
+        answer:   document.getElementById('ans-' + id).value.trim(),
+        category: document.getElementById('cat-' + id).value,
+        points:   document.getElementById('pts-' + id).value,
+        question: ''
+      }, { merge: true });
+      markSaved(id);
+      ok++;
+    } catch(e) { fail++; }
+  }
+  showToast('✅ تم حفظ ' + ok + ' بطاقة' + (fail ? ' — فشل ' + fail : ''));
+}
+
+// ======= تحديث المظهر بعد الحفظ =======
+function markSaved(id) {
+  var card = document.getElementById('card-' + id);
+  var dot  = document.getElementById('dot-' + id);
+  if (card) card.className = 'entry-card saved';
+  if (dot) dot.style.cssText = 'background:#00d2d3;box-shadow:0 0 10px rgba(0,210,211,.6)';
+  savedSet.add(id);
+  document.getElementById('saved-count').textContent = savedSet.size;
+  document.getElementById('remaining-count').textContent = 10 - savedSet.size;
+}
+
+// ======= معاينة =======
+function preview(id) {
+  window.open('answer-card.html?id=' + id, '_blank');
+}
+
+// ======= توست =======
+function showToast(msg, isErr) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : ' ok');
+  setTimeout(function(){ t.className = 'toast'; }, 3000);
+}
+
+// ======= تحميل البيانات عند الفتح =======
+loadAll();
+</script>
+</body>
+</html>
